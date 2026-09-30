@@ -152,6 +152,7 @@ class STM8S {
 		void andorxor(int code, Item *ip0, int n);
 		void andorxor(int code, Item *ip0, Item *ip1);
 		void andorxor_bit(int code, Item *ip0, Item *ip1);
+		void andorxor_bf(int code, Item *ip0, Item *ip1);
 
 		// stm8s5.cpp
 		void jzjnz(int code, Item *ip0, Item *ip1);

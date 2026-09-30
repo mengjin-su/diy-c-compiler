@@ -54,7 +54,7 @@ Item *Item :: clone(void)
 	return ip;
 }
 
-void Item :: updateAttr (attrib *ap)
+void Item :: updateAttr(attrib *ap)
 {
 	delAttr(attr);
 	attr = ap;
@@ -115,7 +115,7 @@ bool Item :: isWritable(void)
 	return true;
 }
 
-bool Item :: isOperable (void)
+bool Item :: isOperable(void)
 {
 	bool retVal = true;
 
@@ -156,7 +156,7 @@ bool Item :: isOperable (void)
 	return retVal;
 }
 
-bool Item :: isMonoVal (void)
+bool Item :: isMonoVal(void)
 {
 	if ( type == CON_ITEM || type == IMMD_ITEM ) return true;
 	if ( attr == NULL )	return false;
@@ -186,7 +186,7 @@ bool Item :: isMonoVal (void)
 			attr->type == SHORT || attr->type == LONG);
 }
 
-bool Item :: isAccePtr (void)
+bool Item :: isAccePtr(void)
 {
 	switch ( type )
 	{
@@ -206,7 +206,7 @@ bool Item :: isAccePtr (void)
 	}
 }
 
-bool Item :: isBitVal (void)
+bool Item :: isBitVal(void)
 {
 	switch ( type )
 	{
@@ -240,7 +240,7 @@ attrib *Item :: acceAttr(void)
 	}
 }
 
-int	Item :: stepSize (void)
+int	Item :: stepSize(void)
 {
 	int ptr_weight = ptrWeight(attr);
 	bool indirect = false;
@@ -300,7 +300,7 @@ int Item :: storSize(void)
 }
 
 #if 1
-int Item :: acceSize (void)
+int Item :: acceSize(void)
 {
 	switch ( type )
 	{
@@ -311,10 +311,8 @@ int Item :: acceSize (void)
 
 		case CON_ITEM:
 			return conAttr(this) - CHAR + 1;
-//			return conItemSize(this);
 
 		case TEMP_ITEM:
-//			if ( attr->ptrVect ) return 2;
 		case ID_ITEM:
 		case ACC_ITEM:
 			return sizer.size(attr, ATTR_SIZE);
@@ -462,7 +460,7 @@ Item *accItem(int size, bool is_signed)
 						   (size == 2)? INT:
 						   (size == 3)? SHORT: LONG);
 	attr->isUnsigned = is_signed? 0: 1;
-	return accItem(attr);					   
+	return accItem(attr);
 }
 
 bool moveMatch(Item *ip0, Item *ip1)
@@ -536,7 +534,7 @@ bool moveMatch(Item *ip0, Item *ip1)
 
 static int conAttr(Item *ip)
 {
-	return sizer.size(ip->attr->isNeg? true: false, ip->val.i);
+	return sizer.size(ip->attr->isNeg && ip->val.i < 0, ip->val.i);
 }
 
 attrib *maxMonoAttr(Item *ip0, Item *ip1, int op)

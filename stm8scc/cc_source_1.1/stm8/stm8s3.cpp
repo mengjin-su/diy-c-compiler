@@ -24,6 +24,28 @@ void STM8S :: incValue(Item *ip, int value)
 	int  size0 = ip->acceSize();
 	char *reg = setPtr(ip, 0);
 	bool started = false;
+
+	if ( IS_BF_VAR(ip->attr) )
+	{
+		size0 = BF_SIZE(ip->attr);
+		uint8_t offset = BF_OFFSET(ip->attr);
+		uint8_t mask = ((1 << size0) - 1) << offset;
+		value = (value << offset) & mask;
+
+		ASM_CODE2(_LD, REG_A, acceItem(ip, 0, 1, reg));
+		ASM_CODE2(_ADD, REG_A, value, '#');
+		if ( (offset + size0) < 8 )
+		{
+			ASM_CODE2(_AND, REG_A, mask, '#');
+			ASM_CODE2(_LD, 0, REG_A);
+			ASM_CODE2(_LD, REG_A, acceItem(ip, 0, 1, reg));
+			ASM_CODE2(_AND, REG_A, ~mask, '#');
+			ASM_CODE2(_ADD, REG_A, 0);
+		}
+		ASM_CODE2(_LD, acceItem(ip, 0, 1, reg), REG_A);
+		return;
+	}
+
 	for (int i = 0; i < size0; i++)
 	{
 		int v8  = (value >> (i*8)) & 0xff;

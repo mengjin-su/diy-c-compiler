@@ -251,6 +251,7 @@ node *PreScan :: scan(oprNode_t *op)
 
 					int type = sizer.size(enum_s != 0, enum_v);
 					node *cp = conNode(enum_v, type);
+					cp->con.attr->isNeg = enum_s;	// append the signed flag!
 					if ( nlist->add(p->id.name, ENUM, cp, NULL) == NULL )
 					{
 						errPrint("id redefined in enum", p->id.name);

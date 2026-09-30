@@ -514,7 +514,7 @@ bool moveMatch(Item *ip0, Item *ip1)
 
 static int conAttr(Item *ip)
 {
-	return sizer.size(ip->attr->isNeg? true: false, ip->val.i);
+	return sizer.size(ip->attr->isNeg && ip->val.i < 0, ip->val.i);
 }
 
 attrib *maxMonoAttr(Item *ip0, Item *ip1, int op)

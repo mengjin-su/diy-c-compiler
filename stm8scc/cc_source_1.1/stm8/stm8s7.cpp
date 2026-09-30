@@ -24,7 +24,7 @@ void STM8S :: jeqjne(int code, Item *ip0, Item *ip1, Item *ip2)
 	int size0 = ip0->acceSize();
 	int size1 = ip1->acceSize();
 	int size  = (size0 < size1)? size1: size0;
-	
+
 	if ( IS_BF_VAR(ip0->attr) )
 	{
 		if ( ip1->type != CON_ITEM )
@@ -34,8 +34,8 @@ void STM8S :: jeqjne(int code, Item *ip0, Item *ip1, Item *ip2)
 			size0 = BF_SIZE(ip0->attr);
 			int shift = BF_OFFSET(ip0->attr);
 			uint8_t mask = ((1 << size0) - 1) << shift;
-			int n = (ip1->val.i << shift) & mask;			
-			
+			int n = (ip1->val.i << shift) & mask;
+
 			if ( size0 == 1 )
 			{
 				code = (code == P_JEQ)? (n? P_JBNZ: P_JBZ): (n? P_JBZ: P_JBNZ);

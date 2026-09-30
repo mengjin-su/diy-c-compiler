@@ -405,7 +405,7 @@ node *cloneNode(node *np)
 	{
 		case NODE_CON:	// constant node
 			nptr = conNode(np->con.value, 0);
-			nptr->con.attr = cloneAttr (np->con.attr);
+			nptr->con.attr = cloneAttr(np->con.attr);
 			break;
 
 		case NODE_STR:	// str node

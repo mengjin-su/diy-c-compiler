@@ -329,6 +329,12 @@ void STM8S :: andorxor(int code, Item *ip0, Item *ip1)
 	int  size0 = ip0->acceSize();
 	int  size1 = ip1->acceSize();
 
+	if ( IS_BF_VAR(ip0->attr) )
+	{
+		andorxor_bf(code, ip0, ip1);
+		return;
+	}
+
 	if ( ip0->isBitVal() )
 	{
 		andorxor_bit(code, ip0, ip1);
@@ -363,6 +369,61 @@ void STM8S :: andorxor(int code, Item *ip0, Item *ip1)
 		}
 		else if ( code == AND_ASSIGN )
 			ASM_CODE1(_CLR, acceItem(ip0, i, 1, reg0));
+	}
+}
+
+void STM8S :: andorxor_bf(int code, Item *ip0, Item *ip1)
+{
+	int size0 = BF_SIZE(ip0->attr);
+	int shift = BF_OFFSET(ip0->attr);
+	uint8_t mask  = ((1 << size0) - 1) << shift;
+	char *inst = (code == AND_ASSIGN)? _AND:
+				 (code == XOR_ASSIGN)? _XOR: _OR;
+
+	if ( ip1->type == CON_ITEM )
+	{
+		uint8_t n = (ip1->val.i << shift) & mask;
+
+		if ( (code == AND_ASSIGN && n == mask) || (code != AND_ASSIGN && n == 0) )
+			return;
+
+		char *reg0 = setPtr(ip0, 0);
+		bool dir_access = ip0->type == DIR_ITEM || (ip0->type == ID_ITEM && !isLocal(ip0));
+
+		if ( !reg0 && dir_access && size0 == 1 ) // 1-bit field operation...
+		{
+			inst = (code == AND_ASSIGN)? _BRES:
+				   (code == XOR_ASSIGN)? _BCPL: _BSET;
+
+			ASM_CODE2(inst, acceItem(ip0, 0, 1, reg0), shift, '#');
+		}
+		else
+		{
+			ASM_CODE2(_LD, REG_A, acceItem(ip0, 0, 1, reg0));
+			if ( code == AND_ASSIGN ) n |= ~mask;
+
+			ASM_CODE2(inst, REG_A, n, '#');
+			ASM_CODE2(_LD, acceItem(ip0, 0, 1, reg0), REG_A);
+		}
+	}
+	else
+	{
+		Item *acc = accItem(1);
+		mov(acc, ip1);
+		char *reg0 = setPtr(ip0, 0);
+
+		ASM_CODE2(_LD, REG_A, 0);
+		for (int i = 0; i < shift; i++)
+			ASM_CODE1(_SLL, REG_A);
+
+		if ( code == AND_ASSIGN )
+			ASM_CODE2(_OR, REG_A, ~mask, '#');
+		else
+			ASM_CODE2(_AND, REG_A, mask, '#');
+
+		ASM_CODE2(inst, REG_A, acceItem(ip0, 0, 1, reg0));
+		ASM_CODE2(_LD, acceItem(ip0, 0, 1, reg0), REG_A);
+		delete acc;
 	}
 }
 
